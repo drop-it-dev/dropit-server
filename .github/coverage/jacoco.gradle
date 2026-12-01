@@ -1,0 +1,22 @@
+// 테스트 커버리지(JaCoCo) 측정용 init script. build.gradle은 수정하지 않습니다.
+// 사용: ./gradlew test --init-script .github/coverage/jacoco.gradle
+allprojects {
+    apply plugin: 'jacoco'
+    jacoco { toolVersion = '0.8.13' }
+
+    tasks.withType(Test).configureEach { finalizedBy 'jacocoTestReport' }
+
+    tasks.matching { it.name == 'jacocoTestReport' }.configureEach { report ->
+        report.reports {
+            xml.required = true
+            html.required = true
+            csv.required = true
+        }
+        // QueryDSL 생성 클래스(Q*)와 애플리케이션 진입점은 측정에서 제외합니다.
+        report.classDirectories.setFrom(project.files(
+            project.sourceSets.main.output.classesDirs.files.collect {
+                project.fileTree(dir: it, excludes: ['**/Q*.class', '**/*Application.class'])
+            }
+        ))
+    }
+}
